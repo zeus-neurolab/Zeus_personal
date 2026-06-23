@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zeus Sethna</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ── TOKENS ─────────────────────────────────────── */
+:root {
+  --bg:        #080C14;
+  --surface:   #0D1320;
+  --card:      rgba(13,19,32,0.85);
+  --indigo:    #5B4FE8;
+  --cyan:      #00E5FF;
+  --amber:     #F5A623;
+  --bio:       #2ECC71;
+  --red:       #E84F4F;
+  --white:     #EEF1F7;
+  --muted:     #7A8AA0;
+  --border:    rgba(91,79,232,0.18);
+  --border2:   rgba(0,229,255,0.12);
+  --font-disp: 'Space Grotesk', sans-serif;
+  --font-mono: 'Space Mono', monospace;
+  --font-body: 'Inter', sans-serif;
+  --nav-w:     240px;
+  --gutter:    5vw;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--white);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* ── CANVAS ────────────────────────────────────── */
+#neural-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+/* ── SIDE NAV (desktop) ─────────────────────────── */
+.sidenav {
+  position: fixed;
+  top: 0; left: 0;
+  width: var(--nav-w);
+  height: 100vh;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  padding: 2.5rem 2rem;
+  background: rgba(8,12,20,0.95);
+  border-right: 1px solid var(--border);
+  backdrop-filter: blur(20px);
+}
+.sidenav-logo {
+  margin-bottom: 2.5rem;
+}
+.sidenav-logo .name {
+  font-family: var(--font-disp);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--white);
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+.sidenav-logo .role {
+  font-size: 0.7rem;
+  color: var(--cyan);
+  font-family: var(--font-mono);
+  letter-spacing: 0.08em;
+  margin-top: 0.3rem;
+}
+
+.sidenav-links {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  flex: 1;
+}
+.sidenav-links a {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 0.75rem;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-weight: 500;
+  border-radius: 6px;
+  letter-spacing: 0.03em;
+  transition: all 0.2s;
+  border-left: 2px solid transparent;
+}
+.sidenav-links a:hover,
+.sidenav-links a.active {
+  color: var(--white);
+  background: rgba(91,79,232,0.1);
+  border-left-color: var(--indigo);
+}
+.sidenav-links a span.dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.sidenav-footer {
+  margin-top: auto;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+.social-links { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+.social-links a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  transition: color 0.2s, border-color 0.2s;
+}
+.social-links a:hover { color: var(--cyan); border-color: var(--cyan); }
+
+/* ── TOP NAV (mobile) ───────────────────────────── */
+.topnav {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 60px;
+  z-index: 100;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.2rem;
+  background: rgba(8,12,20,0.97);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(20px);
+}
+.topnav-name {
+  font-family: var(--font-disp);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--white);
+}
+.topnav-burger { background: none; border: none; cursor: pointer; padding: 4px; }
+.topnav-burger span { display: block; width: 22px; height: 2px; background: var(--white); margin: 4px 0; border-radius: 2px; transition: all 0.3s; }
+.mobile-menu {
+  display: none;
+  position: fixed;
+  top: 60px; left: 0; right: 0;
+  background: rgba(8,12,20,0.98);
+  border-bottom: 1px solid var(--border);
+  padding: 1rem 1.2rem;
+  z-index: 99;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.mobile-menu.open { display: flex; }
+.mobile-menu a { color: var(--muted); text-decoration: none; padding: 0.5rem 0; font-size: 0.9rem; border-bottom: 1px solid var(--border); }
+.mobile-menu a:last-child { border-bottom: none; }
+
+@media (max-width: 900px) {
+  .sidenav { display: none; }
+  .topnav { display: flex; }
+}
+
+/* ── MAIN CONTENT ──────────────────────────────── */
+.main {
+  margin-left: var(--nav-w);
+  position: relative;
+  z-index: 1;
+}
+@media (max-width: 900px) {
+  .main { margin-left: 0; padding-top: 60px; }
+}
+
+/* ── SECTION SHARED ─────────────────────────────── */
+.section {
+  padding: 5.5rem var(--gutter);
+  max-width: 1000px;
+}
+.section-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--indigo);
+  margin-bottom: 0.7rem;
+}
+.section-title {
+  font-family: var(--font-disp);
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin-bottom: 1.2rem;
+  color: var(--white);
+}
+.section-body {
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.85;
+  max-width: 640px;
+}
+
+/* ── HERO ───────────────────────────────────────── */
+#hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--gutter);
+}
+.hero-content { max-width: 720px; }
+
+.hero-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--bio);
+  letter-spacing: 0.1em;
+  margin-bottom: 1.8rem;
+}
+.hero-status::before {
+  content: '';
+  width: 7px; height: 7px;
+  background: var(--bio);
+  border-radius: 50%;
+  animation: blink 2s infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+.hero-name {
+  font-family: var(--font-disp);
+  font-size: clamp(3.5rem, 8vw, 6.5rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+  color: var(--white);
+  margin-bottom: 0.6rem;
+}
+.hero-name span { color: var(--indigo); }
+
+.typewriter-wrap {
+  font-family: var(--font-mono);
+  font-size: clamp(0.9rem, 2vw, 1.1rem);
+  color: var(--cyan);
+  margin-bottom: 1.8rem;
+  height: 1.6em;
+  overflow: hidden;
+}
+#typewriter::after {
+  content: '▮';
+  animation: cursor 0.8s infinite;
+  color: var(--indigo);
+}
+@keyframes cursor { 0%,100%{opacity:1}50%{opacity:0} }
+
+.hero-bio {
+  font-size: 1.05rem;
+  color: var(--muted);
+  line-height: 1.85;
+  max-width: 580px;
+  margin-bottom: 2.5rem;
+}
+.hero-bio strong { color: var(--white); font-weight: 500; }
+
+.hero-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 2.5rem;
+}
+.tag {
+  padding: 0.3rem 0.8rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  border-radius: 100px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.05em;
+}
+.tag-indigo  { background: rgba(91,79,232,0.15); color: var(--indigo); border: 1px solid rgba(91,79,232,0.3); }
+.tag-cyan    { background: rgba(0,229,255,0.08); color: var(--cyan);   border: 1px solid rgba(0,229,255,0.25); }
+.tag-amber   { background: rgba(245,166,35,0.1); color: var(--amber);  border: 1px solid rgba(245,166,35,0.25); }
+.tag-bio     { background: rgba(46,204,113,0.1); color: var(--bio);    border: 1px solid rgba(46,204,113,0.25); }
+.tag-red     { background: rgba(232,79,79,0.1);  color: var(--red);    border: 1px solid rgba(232,79,79,0.25); }
+
+.hero-ctas { display: flex; gap: 1rem; flex-wrap: wrap; }
+.btn-primary {
+  padding: 0.75rem 1.6rem;
+  background: var(--indigo);
+  color: var(--white);
+  font-weight: 600;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.2s, transform 0.15s;
+  font-family: var(--font-disp);
+}
+.btn-primary:hover { background: #6f65ea; transform: translateY(-1px); }
+.btn-outline {
+  padding: 0.75rem 1.6rem;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.2s;
+  font-family: var(--font-disp);
+}
+.btn-outline:hover { color: var(--white); border-color: rgba(91,79,232,0.5); }
+
+/* ── ABOUT ──────────────────────────────────────── */
+#about { border-top: 1px solid var(--border); }
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+  margin-top: 2rem;
+}
+@media (max-width: 700px) { .about-grid { grid-template-columns: 1fr; } }
+
+.about-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.8rem;
+  backdrop-filter: blur(8px);
+}
+.about-card h4 {
+  font-family: var(--font-disp);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--white);
+  margin-bottom: 0.7rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.about-card h4 .icon { font-size: 1rem; }
+.about-card p { font-size: 0.88rem; color: var(--muted); line-height: 1.75; }
+
+/* ── RESEARCH ───────────────────────────────────── */
+#research { border-top: 1px solid var(--border); }
+
+.research-feature {
+  background: var(--card);
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+  padding: 2.5rem;
+  margin-bottom: 1.5rem;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.25s;
+}
+.research-feature::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 3px; height: 100%;
+  background: var(--indigo);
+  border-radius: 3px 0 0 3px;
+}
+.research-feature.quant::before { background: var(--amber); }
+.research-feature.audio::before { background: var(--bio); }
+.research-feature:hover { border-color: rgba(91,79,232,0.35); }
+.research-feature.quant:hover { border-color: rgba(245,166,35,0.35); }
+.research-feature.audio:hover { border-color: rgba(46,204,113,0.35); }
+
+.rf-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.8rem; }
+.rf-header h3 {
+  font-family: var(--font-disp);
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--white);
+}
+.rf-collab {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--amber);
+  background: rgba(245,166,35,0.1);
+  border: 1px solid rgba(245,166,35,0.2);
+  padding: 0.25rem 0.6rem;
+  border-radius: 4px;
+  letter-spacing: 0.08em;
+}
+.rf-body { font-size: 0.9rem; color: var(--muted); line-height: 1.8; margin-bottom: 1.2rem; }
+.rf-skills { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.skill-tag {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  padding: 0.2rem 0.55rem;
+  background: rgba(91,79,232,0.1);
+  color: var(--indigo);
+  border-radius: 4px;
+  border: 1px solid rgba(91,79,232,0.2);
+}
+.skill-tag.amber { background: rgba(245,166,35,0.08); color: var(--amber); border-color: rgba(245,166,35,0.18); }
+.skill-tag.green { background: rgba(46,204,113,0.08); color: var(--bio); border-color: rgba(46,204,113,0.18); }
+.skill-tag.cyan  { background: rgba(0,229,255,0.06);  color: var(--cyan); border-color: rgba(0,229,255,0.15); }
+
+/* ── QUANT SIDE PROJECT ─────────────────────────── */
+.collab-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.2rem 1.5rem;
+  background: rgba(245,166,35,0.05);
+  border: 1px solid rgba(245,166,35,0.2);
+  border-radius: 8px;
+  margin-bottom: 1.5rem;
+}
+.collab-avatar {
+  width: 42px; height: 42px;
+  background: rgba(245,166,35,0.15);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+.collab-name { font-family: var(--font-disp); font-weight: 600; font-size: 0.9rem; color: var(--white); }
+.collab-role { font-size: 0.75rem; color: var(--amber); font-family: var(--font-mono); margin-top: 0.1rem; }
+
+/* ── EXPERIENCE TIMELINE ────────────────────────── */
+#experience { border-top: 1px solid var(--border); }
+.timeline { position: relative; padding-left: 1.5rem; margin-top: 2rem; }
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 1px;
+  background: linear-gradient(180deg, var(--indigo), transparent);
+}
+.tl-item { position: relative; margin-bottom: 2.5rem; }
+.tl-item::before {
+  content: '';
+  position: absolute;
+  left: -1.8rem;
+  top: 0.45rem;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--indigo);
+  border: 2px solid var(--bg);
+  box-shadow: 0 0 0 2px var(--indigo);
+}
+.tl-item.amber::before { background: var(--amber); box-shadow: 0 0 0 2px var(--amber); }
+.tl-item.cyan::before  { background: var(--cyan);  box-shadow: 0 0 0 2px var(--cyan); }
+
+.tl-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-bottom: 0.4rem;
+  flex-wrap: wrap;
+}
+.tl-date {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+}
+.tl-org {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--indigo);
+  background: rgba(91,79,232,0.1);
+  padding: 0.15rem 0.5rem;
+  border-radius: 3px;
+}
+.tl-item.amber .tl-org { color: var(--amber); background: rgba(245,166,35,0.1); }
+.tl-item.cyan  .tl-org { color: var(--cyan);  background: rgba(0,229,255,0.08); }
+
+.tl-role {
+  font-family: var(--font-disp);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--white);
+  margin-bottom: 0.5rem;
+}
+.tl-body { font-size: 0.87rem; color: var(--muted); line-height: 1.75; max-width: 620px; }
+
+/* ── INTERESTS ──────────────────────────────────── */
+#interests { border-top: 1px solid var(--border); }
+.interests-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-top: 2rem;
+}
+.interest-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.5rem;
+  transition: transform 0.2s, border-color 0.2s;
+  cursor: default;
+}
+.interest-card:hover { transform: translateY(-3px); border-color: rgba(91,79,232,0.4); }
+.ic-icon { font-size: 2rem; margin-bottom: 0.8rem; }
+.ic-title { font-family: var(--font-disp); font-size: 0.95rem; font-weight: 600; color: var(--white); margin-bottom: 0.4rem; }
+.ic-body { font-size: 0.82rem; color: var(--muted); line-height: 1.6; }
+
+/* ── EDUCATION ──────────────────────────────────── */
+#education { border-top: 1px solid var(--border); }
+.edu-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1rem;
+  align-items: start;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.8rem;
+  margin-bottom: 1rem;
+  transition: border-color 0.2s;
+}
+.edu-card:hover { border-color: rgba(91,79,232,0.35); }
+@media (max-width: 600px) { .edu-card { grid-template-columns: 1fr; } }
+.edu-inst { font-family: var(--font-disp); font-size: 1.05rem; font-weight: 600; color: var(--white); margin-bottom: 0.2rem; }
+.edu-degree { font-size: 0.88rem; color: var(--cyan); margin-bottom: 0.5rem; }
+.edu-note { font-size: 0.83rem; color: var(--muted); line-height: 1.65; }
+.edu-year {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--muted);
+  white-space: nowrap;
+  padding: 0.3rem 0.6rem;
+  background: rgba(0,0,0,0.3);
+  border-radius: 4px;
+  border: 1px solid var(--border);
+}
+
+/* ── SKILLS ─────────────────────────────────────── */
+#skills { border-top: 1px solid var(--border); }
+.skills-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.2rem;
+  margin-top: 2rem;
+}
+.skill-group {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.5rem;
+}
+.sg-title {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  color: var(--indigo);
+  text-transform: uppercase;
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--border);
+}
+.sg-title.amber { color: var(--amber); }
+.sg-title.cyan  { color: var(--cyan); }
+.sg-title.bio   { color: var(--bio); }
+.sg-items { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.sg-items .s { font-size: 0.78rem; color: var(--muted); background: rgba(255,255,255,0.04); padding: 0.25rem 0.6rem; border-radius: 4px; border: 1px solid rgba(255,255,255,0.06); }
+
+/* ── CONTACT ─────────────────────────────────────── */
+#contact { border-top: 1px solid var(--border); padding-bottom: 7rem; }
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+  margin-top: 2rem;
+  align-items: start;
+}
+@media (max-width: 700px) { .contact-grid { grid-template-columns: 1fr; } }
+.contact-info p { font-size: 0.9rem; color: var(--muted); line-height: 1.8; margin-bottom: 1.5rem; }
+.contact-links { display: flex; flex-direction: column; gap: 0.75rem; }
+.contact-link {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.85rem 1rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--muted);
+  font-size: 0.85rem;
+  transition: all 0.2s;
+}
+.contact-link:hover { color: var(--white); border-color: rgba(91,79,232,0.4); }
+.contact-link .cl-icon { font-size: 1.1rem; flex-shrink: 0; }
+.contact-link strong { display: block; font-size: 0.75rem; color: var(--white); font-weight: 500; }
+
+.contact-form { display: flex; flex-direction: column; gap: 0.9rem; }
+.contact-form input,
+.contact-form textarea {
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--white);
+  padding: 0.85rem 1rem;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  border-radius: 7px;
+  outline: none;
+  transition: border-color 0.2s;
+  width: 100%;
+}
+.contact-form input:focus,
+.contact-form textarea:focus { border-color: var(--indigo); }
+.contact-form textarea { min-height: 110px; resize: vertical; }
+.contact-form input::placeholder,
+.contact-form textarea::placeholder { color: var(--muted); }
+#form-ok { font-size: 0.82rem; color: var(--bio); display: none; text-align: center; }
+
+/* ── FOOTER ─────────────────────────────────────── */
+footer {
+  position: relative; z-index: 1;
+  padding: 2rem var(--gutter);
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-left: var(--nav-w);
+}
+@media (max-width: 900px) { footer { margin-left: 0; } }
+footer p { font-size: 0.75rem; color: var(--muted); font-family: var(--font-mono); }
+footer a { color: var(--indigo); text-decoration: none; }
+
+/* ── SCROLL REVEAL ───────────────────────────────── */
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+.reveal.visible { opacity: 1; transform: none; }
+
+/* ── BACK TO TOP ─────────────────────────────────── */
+#btt {
+  position: fixed;
+  bottom: 2rem; right: 2rem;
+  width: 42px; height: 42px;
+  background: var(--indigo);
+  color: var(--white);
+  border: none; border-radius: 8px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  z-index: 200;
+  opacity: 0;
+  transition: opacity 0.3s;
+  font-size: 1.1rem;
+}
+#btt.visible { opacity: 1; }
+
+/* ── MISC ────────────────────────────────────────── */
+hr.sec-divider { border: none; border-top: 1px solid var(--border); }
+.highlight { color: var(--cyan); }
+.highlight-amber { color: var(--amber); }
+.highlight-bio { color: var(--bio); }
+</style>
+</head>
+<body>
+
+<!-- NEURAL NET BACKGROUND -->
+<canvas id="neural-canvas"></canvas>
+
+<!-- ══ SIDE NAV ══════════════════════════════════ -->
+<nav class="sidenav">
+  <div class="sidenav-logo">
+    <div class="name">Zeus Sethna</div>
+    <div class="role">// researcher · trader · fighter</div>
+  </div>
+  <ul class="sidenav-links" id="sidenav-links">
+    <li><a href="#hero" class="active"><span class="dot"></span>Home</a></li>
+    <li><a href="#about"><span class="dot"></span>About</a></li>
+    <li><a href="#research"><span class="dot"></span>Research</a></li>
+    <li><a href="#experience"><span class="dot"></span>Experience</a></li>
+    <li><a href="#interests"><span class="dot"></span>Interests</a></li>
+    <li><a href="#education"><span class="dot"></span>Education</a></li>
+    <li><a href="#skills"><span class="dot"></span>Skills</a></li>
+    <li><a href="#contact"><span class="dot"></span>Contact</a></li>
+  </ul>
+  <div class="sidenav-footer">
+    <div class="social-links">
+      <a href="https://www.linkedin.com/in/zeus-sethna/" target="_blank">LinkedIn</a>
+      <a href="https://github.com/" target="_blank">GitHub</a>
+      <a href="mailto:zeus@example.com">Email</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ══ MOBILE TOP NAV ══════════════════════════════ -->
+<nav class="topnav">
+  <span class="topnav-name">Zeus Sethna</span>
+  <button class="topnav-burger" id="topnav-burger" aria-label="Toggle menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<div class="mobile-menu" id="mobile-menu">
+  <a href="#hero">Home</a>
+  <a href="#about">About</a>
+  <a href="#research">Research</a>
+  <a href="#experience">Experience</a>
+  <a href="#interests">Interests</a>
+  <a href="#education">Education</a>
+  <a href="#skills">Skills</a>
+  <a href="#contact">Contact</a>
+</div>
+
+<!-- ══ MAIN ═══════════════════════════════════════ -->
+<div class="main">
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-content">
+      <div class="hero-status">Available for collaborations · Ahmedabad University</div>
+      <h1 class="hero-name">Zeus<br><span>Sethna.</span></h1>
+      <div class="typewriter-wrap"><span id="typewriter"></span></div>
+      <p class="hero-bio">
+        Master's researcher in <strong>neural coding & sensory systems</strong>, studying how electric fish encode information — and applying the same probabilistic thinking to <strong>quantitative finance</strong> and <strong>algorithmic trading</strong>. When I'm not at a rig or a terminal, I'm training <strong>Brazilian Jiu-Jitsu</strong> or behind a camera.
+      </p>
+      <div class="hero-tags">
+        <span class="tag tag-indigo">Neurophysiology</span>
+        <span class="tag tag-cyan">Weakly Electric Fish</span>
+        <span class="tag tag-amber">Quant Finance</span>
+        <span class="tag tag-bio">BJJ</span>
+        <span class="tag tag-indigo">Brain-Computer Interface</span>
+        <span class="tag tag-cyan">EEG / ECG</span>
+        <span class="tag tag-amber">Statistical Arbitrage</span>
+        <span class="tag tag-red">Ethology</span>
+        <span class="tag tag-bio">Photography</span>
+      </div>
+      <div class="hero-ctas">
+        <a href="#research" class="btn-primary">View Research</a>
+        <a href="#contact" class="btn-outline">Get in Touch</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about" class="section">
+    <div class="section-label">Who I Am</div>
+    <h2 class="section-title">A bit about me</h2>
+    <p class="section-body">
+      I'm a life sciences graduate student at <span class="highlight">Ahmedabad University</span> with nearly five years of hands-on research spanning neurophysiology, behavioural ecology, and computational methods. I'm drawn to problems that sit at the boundary of disciplines — whether that's understanding how a fish thinks, or finding structure in a noisy financial market.
+    </p>
+    <div class="about-grid" style="margin-top:2rem;">
+      <div class="about-card reveal">
+        <h4><span class="icon">🧠</span>The Scientist</h4>
+        <p>My Master's thesis investigates neural coding in <em>Apteronotus albifrons</em> (black ghost knifefish) — how their electrosensory system encodes spatial and temporal information through modulations in electric organ discharge. I work with FFT analysis, RMS detrending, and Python pipelines to answer deep questions about active sensing.</p>
+      </div>
+      <div class="about-card reveal">
+        <h4><span class="icon">📈</span>The Quant</h4>
+        <p>I've been trading financial markets for <strong>5+ years</strong>. Currently collaborating with <span class="highlight-amber">Siddharth Shah</span> (Quant Researcher at ICE, Georgia Tech MS Statistics) on a systematic trading research project for Indian equity markets — statistical arbitrage, cointegration, and Kalman filtering.</p>
+      </div>
+      <div class="about-card reveal">
+        <h4><span class="icon">🥋</span>The Fighter</h4>
+        <p>Brazilian Jiu-Jitsu practitioner. The mat teaches the same lessons as research: composure under pressure, reading patterns, adapting strategy mid-roll. I compete and train regularly — it's the clearest head I get all week.</p>
+      </div>
+      <div class="about-card reveal">
+        <h4><span class="icon">📷</span>The Creator</h4>
+        <p>Former Social Media & Graphics Head at AU's Photography Club. I shot, edited, and directed content — work that sharpened how I think about visual communication, narrative, and attention. Also an avid chess player and a competitive Clash Royale player (top &lt;1% globally, 15,000 trophies).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESEARCH -->
+  <section id="research" class="section">
+    <div class="section-label">Work & Projects</div>
+    <h2 class="section-title">Research &amp; Projects</h2>
+
+    <!-- Flagship -->
+    <div class="research-feature reveal">
+      <div class="rf-header">
+        <h3>Neural Coding in Weakly Electric Fish</h3>
+        <span style="font-family:var(--font-mono);font-size:0.68rem;color:var(--cyan);background:rgba(0,229,255,0.08);border:1px solid rgba(0,229,255,0.2);padding:0.25rem 0.6rem;border-radius:4px;">M.Sc. Thesis · 2025–2026</span>
+      </div>
+      <p class="rf-body">
+        Using <em>Apteronotus albifrons</em> (black ghost knifefish) as a model organism, I study how neural systems encode spatial and temporal information by dynamically altering the electric organ discharge (EOD) in response to controlled environmental perturbations. The work sits at the intersection of in-vivo electrophysiology, signal processing theory, and computational neuroscience — asking what information-theoretic principles govern sensory encoding in a minimally complex nervous system.<br><br>
+        Methods include multi-channel electrode recordings, FFT-based spectral decomposition, RMS/detrending mathematics, phase-locking analysis, and custom Python data analysis pipelines. I also conduct neuroethological and behavioural studies on social recognition, vigilance, and cooperative dynamics using game theory.
+      </p>
+      <div class="rf-skills">
+        <span class="skill-tag">Electrophysiology</span>
+        <span class="skill-tag">Python</span>
+        <span class="skill-tag">FFT Analysis</span>
+        <span class="skill-tag cyan">Neural Coding</span>
+        <span class="skill-tag cyan">Signal Processing</span>
+        <span class="skill-tag">Game Theory</span>
+        <span class="skill-tag">Behavioural Ecology</span>
+      </div>
+    </div>
+
+    <!-- Quant project -->
+    <div class="research-feature quant reveal">
+      <div class="rf-header">
+        <h3>Quantitative Finance &amp; Statistical Arbitrage</h3>
+        <span class="rf-collab">Collaboration · ICE / Georgia Tech</span>
+      </div>
+
+      <!-- Collaborator card -->
+      <div class="collab-header">
+        <div class="collab-avatar">📊</div>
+        <div>
+          <div class="collab-name">Siddharth Shah</div>
+          <div class="collab-role">Quantitative Researcher @ Intercontinental Exchange · MS Statistics, Georgia Tech (GPA 3.88) · Ex-Graviton Research Capital</div>
+        </div>
+      </div>
+
+      <p class="rf-body">
+        Working jointly with Siddharth Shah on development of systematic trading models for Indian equity markets, with primary focus on the banking and energy sectors. The research applies statistical learning, econometrics, and quantitative methods to study market behaviour, estimate dynamic relationships between assets, and identify relative-value trading opportunities.<br><br>
+        Current scope covers large-scale historical data analysis, volatility modeling, correlation and cointegration studies, pairs trading, Kalman filtering, portfolio optimization, risk-adjusted performance evaluation, and Genetic Algorithm-based parameter optimization. This work will be published through Siddharth's institutional affiliation and integrates concepts from probability theory, statistics, optimization, and computational finance to investigate market inefficiencies and algorithmic trading strategies.<br><br>
+        I bring 5+ years of live trading experience in Indian markets to the collaboration — giving the research grounding beyond backtested theory.
+      </p>
+      <div class="rf-skills">
+        <span class="skill-tag amber">Statistical Arbitrage</span>
+        <span class="skill-tag amber">Pairs Trading</span>
+        <span class="skill-tag amber">Cointegration</span>
+        <span class="skill-tag amber">Kalman Filter</span>
+        <span class="skill-tag amber">Volatility Modeling</span>
+        <span class="skill-tag amber">Genetic Algorithms</span>
+        <span class="skill-tag amber">Python</span>
+        <span class="skill-tag amber">Portfolio Optimization</span>
+      </div>
+    </div>
+
+    <!-- Ethology -->
+    <div class="research-feature audio reveal">
+      <div class="rf-header">
+        <h3>Behavioural Neuroscience — <em>Etroplus suratensis</em></h3>
+        <span style="font-family:var(--font-mono);font-size:0.68rem;color:var(--bio);background:rgba(46,204,113,0.08);border:1px solid rgba(46,204,113,0.2);padding:0.25rem 0.6rem;border-radius:4px;">Ethology Lab · 2024</span>
+      </div>
+      <p class="rf-body">
+        Investigated the emergent ethological and neurocognitive substrates underpinning vigilance, threat appraisal, and socially mediated behavioural responses in the pearlspot cichlid. Used controlled paradigms with mirror-mediated stimuli to interrogate mechanisms of perception, information processing, and behavioural plasticity. Applied generalised linear mixed-effects modelling (GLMM), permutation-based hypothesis testing, and quantitative behavioural phenotyping to characterise individual variation in vigilance and social information processing.
+      </p>
+      <div class="rf-skills">
+        <span class="skill-tag green">Ethology</span>
+        <span class="skill-tag green">GLMM</span>
+        <span class="skill-tag green">Permutation Tests</span>
+        <span class="skill-tag green">Behavioural Phenotyping</span>
+        <span class="skill-tag green">R</span>
+      </div>
+    </div>
+
+    <!-- BCI interest callout -->
+    <div style="padding:1.8rem;background:rgba(91,79,232,0.06);border:1px solid rgba(91,79,232,0.2);border-radius:10px;margin-top:0.5rem;" class="reveal">
+      <div style="font-family:var(--font-mono);font-size:0.68rem;color:var(--indigo);letter-spacing:0.1em;margin-bottom:0.5rem;">FUTURE DIRECTION</div>
+      <h4 style="font-family:var(--font-disp);font-size:1rem;font-weight:600;color:var(--white);margin-bottom:0.5rem;">Brain-Computer Interface</h4>
+      <p style="font-size:0.87rem;color:var(--muted);line-height:1.75;">My work in EEG signal processing and neural coding positions me toward BCI research. I'm actively building towards applying the sensory neuroscience principles from my thesis — neural encoding, signal decoding, real-time processing pipelines — to human BCI applications, particularly in the context of motor intent decoding and neurofeedback systems.</p>
+    </div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section id="experience" class="section">
+    <div class="section-label">Career</div>
+    <h2 class="section-title">Experience</h2>
+    <div class="timeline">
+
+      <div class="tl-item reveal">
+        <div class="tl-meta">
+          <span class="tl-date">Jan 2025 – Present</span>
+          <span class="tl-org">Ahmedabad University</span>
+        </div>
+        <div class="tl-role">Master's Researcher — Neurophysiology Lab</div>
+        <p class="tl-body">Thesis research on neural coding using weakly electric fish. Electrophysiology, signal processing, Python analysis pipelines, neuroethology, and game-theoretic behavioural studies.</p>
+      </div>
+
+      <div class="tl-item amber reveal">
+        <div class="tl-meta">
+          <span class="tl-date">Feb 2025 – Sep 2025</span>
+          <span class="tl-org" style="color:var(--amber);background:rgba(245,166,35,0.1);">Tasmed</span>
+        </div>
+        <div class="tl-role">Pharmaceutical Intern</div>
+        <p class="tl-body">Bridging biological science and market strategy. Analysed drug pharmacokinetics, pharmacodynamics, and toxicological profiles to design deployment strategies across 16+ countries — factoring economic landscapes, healthcare systems, and supply chain dynamics.</p>
+      </div>
+
+      <div class="tl-item reveal">
+        <div class="tl-meta">
+          <span class="tl-date">Jan 2024 – Jan 2025</span>
+          <span class="tl-org">Ahmedabad University</span>
+        </div>
+        <div class="tl-role">Research Associate — Ethology Lab</div>
+        <p class="tl-body">Full-time research on <em>Etroplus suratensis</em> vigilance and social cognition. Designed experimental paradigms, conducted statistical analysis with GLMMs and permutation tests, and phenotyped behavioural plasticity.</p>
+      </div>
+
+      <div class="tl-item amber reveal">
+        <div class="tl-meta">
+          <span class="tl-date">Oct 2024 – Feb 2025</span>
+          <span class="tl-org" style="color:var(--amber);background:rgba(245,166,35,0.1);">Coremed Mondial Healthcare</span>
+        </div>
+        <div class="tl-role">Market Research Analyst</div>
+        <p class="tl-body">Strategic pharmaceutical market research across 10+ countries (focus: Latin America). Compiled regulatory and cultural landscape analyses, developed peer-reviewed deployment reports using a bottom-up methodology mapping pharmaceutical networks.</p>
+      </div>
+
+      <div class="tl-item cyan reveal">
+        <div class="tl-meta">
+          <span class="tl-date">Jul 2024 – Sep 2024</span>
+          <span class="tl-org" style="color:var(--cyan);background:rgba(0,229,255,0.08);">Dr Rave's Film</span>
+        </div>
+        <div class="tl-role">Editing Intern &amp; Filmmaker</div>
+        <p class="tl-body">Hands-on training in DaVinci Resolve, cinematography, HDR imaging, Motion Control Systems, and colour grading. Produced high-retention video content.</p>
+      </div>
+
+      <div class="tl-item reveal">
+        <div class="tl-meta">
+          <span class="tl-date">Jul 2023 – Jun 2024</span>
+          <span class="tl-org">AU Photography Club</span>
+        </div>
+        <div class="tl-role">Social Media Head</div>
+        <p class="tl-body">Led content creation and digital strategy for the Photography Club, maximising engagement and reach across platforms.</p>
+      </div>
+
+      <div class="tl-item reveal">
+        <div class="tl-meta">
+          <span class="tl-date">Dec 2023 – Mar 2024</span>
+          <span class="tl-org">Chiasma Science Fair</span>
+        </div>
+        <div class="tl-role">Ethology Workshop Head — Chiasma</div>
+        <p class="tl-body">Led a team of five designing and running an ethology workshop at AU's Chiasma — the largest life sciences fair in Ahmedabad. Designed experiments, trained instructors, and visited colleges to recruit participants.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- INTERESTS -->
+  <section id="interests" class="section">
+    <div class="section-label">Beyond the Lab</div>
+    <h2 class="section-title">What drives me</h2>
+    <div class="interests-grid">
+      <div class="interest-card reveal">
+        <div class="ic-icon">⚡</div>
+        <div class="ic-title">Electrosensory Neuroscience</div>
+        <div class="ic-body">The physics of how nervous systems build internal models of the world using electric fields. My daily obsession and thesis topic.</div>
+      </div>
+      <div class="interest-card reveal">
+        <div class="ic-icon">🧬</div>
+        <div class="ic-title">Chronobiology</div>
+        <div class="ic-body">Circadian clocks, ultradian rhythms, and how biological timing shapes behaviour, physiology, and cognition across organisms.</div>
+      </div>
+      <div class="interest-card reveal">
+        <div class="ic-icon">🤖</div>
+        <div class="ic-title">Brain-Computer Interfaces</div>
+        <div class="ic-body">The convergence of neural coding theory and engineering. Building systems that read, interpret, and respond to neural signals in real time.</div>
+      </div>
+      <div class="interest-card reveal">
+        <div class="ic-icon">📈</div>
+        <div class="ic-title">Quantitative Finance</div>
+        <div class="ic-body">5+ years trading. Currently building systematic models with a focus on Indian equities — statistical arbitrage, cointegration, and algorithmic execution.</div>
+      </div>
+      <div class="interest-card reveal">
+        <div class="ic-icon">🥋</div>
+        <div class="ic-title">Brazilian Jiu-Jitsu</div>
+        <div class="ic-body">Serious competitor and practitioner. BJJ is where game theory, pattern recognition, and real-time adaptation under pressure become physical.</div>
+      </div>
+      <div class="interest-card reveal">
+        <div class="ic-icon">📷</div>
+        <div class="ic-title">Photography &amp; Film</div>
+        <div class="ic-body">Cinematography, colour grading, visual storytelling. Trained in DaVinci Resolve. Former graphics and social media head at AU Photography Club.</div>
+      </div>
+      <div class="interest-card reveal">
+        <div class="ic-icon">♟️</div>
+        <div class="ic-title">Chess &amp; Strategy</div>
+        <div class="ic-body">Certified chess tactics student. I approach chess the same way I approach research: find the hidden structure, then exploit it consistently.</div>
+      </div>
+      <div class="interest-card reveal">
+        <div class="ic-icon">🐾</div>
+        <div class="ic-title">Animal Welfare</div>
+        <div class="ic-body">Active volunteer at Jivdaya Charitable Trust since 2022 and contributor to the Indian Red Cross Society since 2019.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EDUCATION -->
+  <section id="education" class="section">
+    <div class="section-label">Academic Background</div>
+    <h2 class="section-title">Education</h2>
+
+    <div class="edu-card reveal">
+      <div>
+        <div class="edu-inst">Ahmedabad University</div>
+        <div class="edu-degree">Master of Science — Biology / Biological Sciences</div>
+        <p class="edu-note">5-year integrated programme. Research focus: neural coding, electrophysiology, ethology, and behavioural neuroscience. Activities: Photography Club, Chiasma Science Fair.</p>
+      </div>
+      <span class="edu-year">Aug 2021 – 2026</span>
+    </div>
+
+    <div class="edu-card reveal">
+      <div>
+        <div class="edu-inst">Anand Niketan – Satellite</div>
+        <div class="edu-degree">High School Diploma — Science Stream · 91.5%</div>
+        <p class="edu-note">MUN, Shotokan & Shitō-ryū Karate, Marching Band, Table Tennis.</p>
+      </div>
+      <span class="edu-year">2006 – 2021</span>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section id="skills" class="section">
+    <div class="section-label">Technical Toolkit</div>
+    <h2 class="section-title">Skills</h2>
+    <div class="skills-grid">
+      <div class="skill-group reveal">
+        <div class="sg-title">Neuroscience & Biology</div>
+        <div class="sg-items">
+          <span class="s">In-vivo Electrophysiology</span>
+          <span class="s">Multi-electrode Recording</span>
+          <span class="s">Animal Behaviour</span>
+          <span class="s">Neuroethology</span>
+          <span class="s">Chronobiology</span>
+          <span class="s">Animal Models</span>
+          <span class="s">GLMM</span>
+        </div>
+      </div>
+      <div class="skill-group reveal">
+        <div class="sg-title cyan">Signal Processing & Data</div>
+        <div class="sg-items">
+          <span class="s">Python</span>
+          <span class="s">FFT Analysis</span>
+          <span class="s">RMS / Detrending</span>
+          <span class="s">MATLAB</span>
+          <span class="s">R</span>
+          <span class="s">NumPy / SciPy</span>
+          <span class="s">Pandas</span>
+          <span class="s">Matplotlib</span>
+        </div>
+      </div>
+      <div class="skill-group reveal">
+        <div class="sg-title amber">Quantitative Finance</div>
+        <div class="sg-items">
+          <span class="s">Statistical Arbitrage</span>
+          <span class="s">Pairs Trading</span>
+          <span class="s">Cointegration</span>
+          <span class="s">Kalman Filtering</span>
+          <span class="s">Volatility Models</span>
+          <span class="s">Portfolio Optimization</span>
+          <span class="s">Genetic Algorithms</span>
+          <span class="s">Backtesting</span>
+        </div>
+      </div>
+      <div class="skill-group reveal">
+        <div class="sg-title bio">Creative & Other</div>
+        <div class="sg-items">
+          <span class="s">DaVinci Resolve</span>
+          <span class="s">Photography</span>
+          <span class="s">Colour Grading</span>
+          <span class="s">Graphic Design</span>
+          <span class="s">Content Strategy</span>
+          <span class="s">BJJ</span>
+          <span class="s">Chess Tactics</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="section">
+    <div class="section-label">Let's Connect</div>
+    <h2 class="section-title">Get in touch</h2>
+    <div class="contact-grid">
+      <div class="contact-info reveal">
+        <p>I'm open to research collaborations, quant projects, BCI discussions, or just a good conversation about neuroscience, markets, or martial arts. Reach out via any of the channels below.</p>
+        <div class="contact-links">
+          <a href="https://www.linkedin.com/in/zeus-sethna/" target="_blank" class="contact-link">
+            <span class="cl-icon">💼</span>
+            <div><strong>LinkedIn</strong>linkedin.com/in/zeus-sethna</div>
+          </a>
+          <a href="https://github.com/" target="_blank" class="contact-link">
+            <span class="cl-icon">🐙</span>
+            <div><strong>GitHub</strong>github.com/zeussethna</div>
+          </a>
+          <a href="mailto:zeus@example.com" class="contact-link">
+            <span class="cl-icon">✉️</span>
+            <div><strong>Email</strong>zeus@example.com</div>
+          </a>
+          <a href="https://www.linkedin.com/in/siddharth-a-shah/" target="_blank" class="contact-link">
+            <span class="cl-icon">📊</span>
+            <div><strong>Quant Collaborator — Siddharth Shah</strong>linkedin.com/in/siddharth-a-shah</div>
+          </a>
+        </div>
+      </div>
+      <div class="reveal">
+        <form class="contact-form" onsubmit="handleForm(event)">
+          <input type="text" placeholder="Your name" required>
+          <input type="email" placeholder="Your email" required>
+          <input type="text" placeholder="Subject">
+          <textarea placeholder="Message…" required></textarea>
+          <button type="submit" class="btn-primary" style="width:100%">Send Message</button>
+          <p id="form-ok">✓ Sent! I'll get back to you soon.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /main -->
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2025 Zeus Sethna · Built with intention</p>
+  <p><a href="https://www.linkedin.com/in/zeus-sethna/" target="_blank">LinkedIn</a> · <a href="https://github.com/" target="_blank">GitHub</a></p>
+</footer>
+
+<!-- Back to top -->
+<button id="btt" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top">↑</button>
+
+<!-- ══ SCRIPTS ══════════════════════════════════ -->
+<script>
+/* ── NEURAL NETWORK CANVAS ─────────────────────── */
+(function(){
+  const canvas = document.getElementById('neural-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, nodes = [], frame = 0;
+  const NODE_COUNT = 55, CONNECT_DIST = 160;
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', () => { resize(); spawnNodes(); });
+
+  class Node {
+    constructor() { this.reset(); }
+    reset() {
+      this.x = Math.random() * W;
+      this.y = Math.random() * H;
+      this.vx = (Math.random()-0.5)*0.35;
+      this.vy = (Math.random()-0.5)*0.35;
+      this.r = 1.5 + Math.random()*2;
+      this.pulse = Math.random()*Math.PI*2;
+      this.color = Math.random()<0.6 ? '#5B4FE8' : Math.random()<0.5 ? '#00E5FF' : '#F5A623';
+    }
+    update() {
+      this.x += this.vx; this.y += this.vy;
+      this.pulse += 0.025;
+      if (this.x < 0||this.x>W) this.vx*=-1;
+      if (this.y < 0||this.y>H) this.vy*=-1;
+    }
+    draw() {
+      const alpha = 0.4 + 0.3*Math.sin(this.pulse);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = this.color;
+      ctx.shadowBlur = 6; ctx.shadowColor = this.color;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.r, 0, Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function spawnNodes() { nodes = []; for(let i=0;i<NODE_COUNT;i++) nodes.push(new Node()); }
+  spawnNodes();
+
+  function loop() {
+    ctx.clearRect(0,0,W,H);
+    // connections
+    for(let i=0;i<nodes.length;i++){
+      for(let j=i+1;j<nodes.length;j++){
+        const dx=nodes[i].x-nodes[j].x, dy=nodes[i].y-nodes[j].y;
+        const dist=Math.sqrt(dx*dx+dy*dy);
+        if(dist<CONNECT_DIST){
+          const alpha=(1-dist/CONNECT_DIST)*0.18;
+          ctx.save();
+          ctx.globalAlpha=alpha;
+          ctx.strokeStyle='#5B4FE8';
+          ctx.lineWidth=0.7;
+          ctx.beginPath();
+          ctx.moveTo(nodes[i].x,nodes[i].y);
+          ctx.lineTo(nodes[j].x,nodes[j].y);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+    }
+    nodes.forEach(n=>{ n.update(); n.draw(); });
+    frame++;
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+
+/* ── TYPEWRITER ────────────────────────────────── */
+(function(){
+  const phrases = [
+    'Neural Coding Researcher',
+    'Quantitative Analyst',
+    'Brazilian Jiu-Jitsu Practitioner',
+    'Brain-Computer Interface Enthusiast',
+    'Photographer & Filmmaker',
+    'Life Sciences M.Sc. Candidate',
+    '5+ Years Active Trader',
+    'Competitive Gamer (Top 1%)',
+    'Chronobiology Nerd',
+  ];
+  let pi=0, ci=0, deleting=false, el=document.getElementById('typewriter');
+  function type(){
+    const phrase=phrases[pi];
+    if(!deleting){
+      el.textContent=phrase.slice(0,++ci);
+      if(ci===phrase.length){ deleting=true; setTimeout(type,1600); return; }
+    } else {
+      el.textContent=phrase.slice(0,--ci);
+      if(ci===0){ deleting=false; pi=(pi+1)%phrases.length; }
+    }
+    setTimeout(type, deleting?45:75);
+  }
+  type();
+})();
+
+/* ── MOBILE NAV ────────────────────────────────── */
+document.getElementById('topnav-burger').addEventListener('click',function(){
+  document.getElementById('mobile-menu').classList.toggle('open');
+});
+document.querySelectorAll('.mobile-menu a').forEach(a=>a.addEventListener('click',()=>{
+  document.getElementById('mobile-menu').classList.remove('open');
+}));
+
+/* ── ACTIVE NAV LINK ────────────────────────────── */
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.sidenav-links a');
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      navLinks.forEach(l=>l.classList.remove('active'));
+      const active = document.querySelector(`.sidenav-links a[href="#${e.target.id}"]`);
+      if(active) active.classList.add('active');
+    }
+  });
+},{threshold:0.4});
+sections.forEach(s=>io.observe(s));
+
+/* ── SCROLL REVEAL ─────────────────────────────── */
+const reveals = document.querySelectorAll('.reveal');
+const ro = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+},{threshold:0.08});
+reveals.forEach(el=>ro.observe(el));
+
+/* ── BACK TO TOP ────────────────────────────────── */
+window.addEventListener('scroll',()=>{
+  document.getElementById('btt').classList.toggle('visible',window.scrollY>500);
+});
+
+/* ── FORM ───────────────────────────────────────── */
+function handleForm(e){
+  e.preventDefault();
+  const ok=document.getElementById('form-ok');
+  ok.style.display='block';
+  e.target.reset();
+  setTimeout(()=>ok.style.display='none',4000);
+}
+</script>
+
+</body>
+</html>
